@@ -125,9 +125,10 @@ each button carries an `aria-label` ("Increment" or "Decrement") together with
 their own. The steppers use the input's native `stepUp()` and `stepDown()`, so
 they respect `min`, `max` and `step` without any extra code.
 
-The React component sets `inputMode="numeric"` for you. The numeric keypad has
-no decimal point or minus sign, so pass a different `inputMode`, such as
-`"decimal"`, if a field needs one.
+The React component sets `inputMode="numeric"` for you. On iPhone that keypad
+has no decimal point or minus sign. Pass `inputMode="decimal"` if a field takes
+decimals. The decimal keypad has no minus sign either, so pass
+`inputMode="text"` if a field takes negative numbers.
 
 ## Errors
 
