@@ -123,7 +123,6 @@ img:not([class]) {
     color: var(--govbb-color-teal);
     font-weight: 700;
     cursor: pointer;
-    touch-action: manipulation;
   }
   .site-nav-mobile summary::marker {
     content: '';
@@ -804,9 +803,6 @@ img:not([class]) {
 }
 
 @media (pointer: coarse) {
-  :where(a, button, summary) {
-    touch-action: manipulation;
-  }
   .govbb-page-source__link,
   .govbb-onthispage a,
   .govbb-sidebar__links a {
