@@ -72,6 +72,82 @@ describe('RadioGroup', () => {
     expect(onValueChange).toHaveBeenCalledWith('yes');
   });
 
+  it('leaves selection to the browser when no value is passed', () => {
+    const onValueChange = vi.fn();
+    const group = (legend: string) => (
+      <form aria-label="assistance">
+        <RadioGroup
+          legend={legend}
+          name="assistance"
+          onValueChange={onValueChange}
+        >
+          <Radio label="Yes" value="yes" />
+          <Radio label="No" value="no" />
+        </RadioGroup>
+      </form>
+    );
+    const { rerender } = render(group('Do you need assistance?'));
+    const [yes, no] = screen.getAllByRole('radio') as HTMLInputElement[];
+    fireEvent.click(no);
+    expect(no.checked).toBe(true);
+    expect(onValueChange).toHaveBeenCalledWith('no');
+    rerender(group('Do you need help?'));
+    expect(no.checked).toBe(true);
+    expect(yes.checked).toBe(false);
+    const form = screen.getByRole('form') as HTMLFormElement;
+    expect(new FormData(form).getAll('assistance')).toEqual(['no']);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("honours a child's defaultChecked in an uncontrolled group", () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <RadioGroup legend="Do you need assistance?" name="assistance">
+        <Radio label="Yes" value="yes" />
+        <Radio label="No" value="no" defaultChecked />
+      </RadioGroup>,
+    );
+    const [yes, no] = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(no.checked).toBe(true);
+    fireEvent.click(yes);
+    expect(yes.checked).toBe(true);
+    expect(no.checked).toBe(false);
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it.each([
+    { option: 'no', selected: false },
+    { option: '', selected: true },
+  ])('matches value="" against option "$option"', ({ option, selected }) => {
+    const group = (value: string) => (
+      <RadioGroup legend="Choose one" name="c" value={value}>
+        <Radio label="Yes" value="yes" />
+        <Radio label="Other" value={option} />
+      </RadioGroup>
+    );
+    const { rerender } = render(group('yes'));
+    rerender(group(''));
+    const [yes, other] = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(yes.checked).toBe(false);
+    expect(other.checked).toBe(selected);
+    fireEvent.click(yes);
+    expect(yes.checked).toBe(false);
+    expect(other.checked).toBe(selected);
+  });
+
+  it("lets a child's explicit checked win over the group value", () => {
+    render(
+      <RadioGroup legend="Choose one" name="c" value="yes">
+        <Radio label="Yes" value="yes" checked={false} onChange={() => {}} />
+        <Radio label="No" value="no" checked onChange={() => {}} />
+      </RadioGroup>,
+    );
+    const [yes, no] = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(yes.checked).toBe(false);
+    expect(no.checked).toBe(true);
+  });
+
   it('announces a group-level error via the fieldset', () => {
     render(
       <RadioGroup legend="Choose one" name="c" error="Select yes or no">
