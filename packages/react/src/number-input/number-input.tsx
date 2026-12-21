@@ -1,6 +1,7 @@
 import { cx } from 'class-variance-authority';
 import {
   forwardRef,
+  useEffect,
   useState,
   useImperativeHandle,
   useRef,
@@ -63,7 +64,28 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
     const [uncontrolledValue, setUncontrolledValue] =
       useState<NumericValue>(defaultValue);
     useImperativeHandle(ref, () => inputRef.current!, []);
-    const currentValue = value === undefined ? uncontrolledValue : value;
+
+    const uncontrolled = value === undefined;
+    useEffect(() => {
+      const form = inputRef.current?.form;
+      if (!uncontrolled || !form) return;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const onReset = () => {
+        // Even a microtask can run before a reset button restores the value.
+        clearTimeout(timer);
+        timer = setTimeout(
+          () => setUncontrolledValue(inputRef.current?.value),
+          0,
+        );
+      };
+      form.addEventListener('reset', onReset);
+      return () => {
+        form.removeEventListener('reset', onReset);
+        clearTimeout(timer);
+      };
+    }, [uncontrolled, props.form]);
+
+    const currentValue = uncontrolled ? uncontrolledValue : value;
     const numericValue = parseNumericValue(currentValue);
     const numericMin = parseNumericValue(min);
     const numericMax = parseNumericValue(max);
@@ -78,7 +100,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       numericValue >= numericMax;
 
     const handleInput = (event: InputEvent<HTMLInputElement>) => {
-      if (value === undefined) setUncontrolledValue(event.currentTarget.value);
+      if (uncontrolled) setUncontrolledValue(event.currentTarget.value);
       onInput?.(event);
     };
     const step = (dir: 1 | -1) => {

@@ -14,9 +14,18 @@ export class NumberInput {
     this.decrementButton = el.querySelector('.govbb-number-input__step--down');
     this.onClick = this.onClick.bind(this);
     this.updateStepperState = this.updateStepperState.bind(this);
+    this.onReset = this.onReset.bind(this);
+    this.form = this.input?.form;
     el.addEventListener('click', this.onClick);
     this.input?.addEventListener('input', this.updateStepperState);
+    this.form?.addEventListener('reset', this.onReset);
     this.updateStepperState();
+  }
+
+  onReset() {
+    // A user click can run microtasks before the browser restores the value.
+    clearTimeout(this.resetTimer);
+    this.resetTimer = setTimeout(this.updateStepperState, 0);
   }
 
   updateStepperState() {
@@ -62,5 +71,7 @@ export class NumberInput {
   destroy() {
     this.el.removeEventListener('click', this.onClick);
     this.input?.removeEventListener('input', this.updateStepperState);
+    this.form?.removeEventListener('reset', this.onReset);
+    clearTimeout(this.resetTimer);
   }
 }
