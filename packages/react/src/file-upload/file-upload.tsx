@@ -53,7 +53,6 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     ref,
   ) {
     const ids = useFieldIds(id ?? name, has(description), has(error));
-    const composed = has(label) || has(description) || has(error);
     const inputId = ids.fieldId;
     const labelId = has(label) ? `${ids.fieldId}-label` : undefined;
     const inputRef = useRef<HTMLInputElement | null>(null);
@@ -129,7 +128,6 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
         </span>
       </div>
     );
-    if (!composed) return upload;
     return (
       <FieldShell
         {...{ label, description, error, labelId, ...ids }}
