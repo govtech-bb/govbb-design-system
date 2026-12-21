@@ -95,7 +95,8 @@ describe('RadioGroup', () => {
     expect(no.checked).toBe(true);
     expect(yes.checked).toBe(false);
     const form = screen.getByRole('form') as HTMLFormElement;
-    expect(new FormData(form).get('assistance')).toBe('no');
+    expect(new FormData(form).getAll('assistance')).toEqual(['no']);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
   it("honours a child's defaultChecked in an uncontrolled group", () => {
@@ -115,17 +116,24 @@ describe('RadioGroup', () => {
     error.mockRestore();
   });
 
-  it('keeps a controlled group with an empty value unselected', () => {
-    render(
-      <RadioGroup legend="Choose one" name="c" value="">
+  it.each([
+    { option: 'no', selected: false },
+    { option: '', selected: true },
+  ])('matches value="" against option "$option"', ({ option, selected }) => {
+    const group = (value: string) => (
+      <RadioGroup legend="Choose one" name="c" value={value}>
         <Radio label="Yes" value="yes" />
-        <Radio label="No" value="no" />
-      </RadioGroup>,
+        <Radio label="Other" value={option} />
+      </RadioGroup>
     );
-    const [yes, no] = screen.getAllByRole('radio') as HTMLInputElement[];
+    const { rerender } = render(group('yes'));
+    rerender(group(''));
+    const [yes, other] = screen.getAllByRole('radio') as HTMLInputElement[];
+    expect(yes.checked).toBe(false);
+    expect(other.checked).toBe(selected);
     fireEvent.click(yes);
     expect(yes.checked).toBe(false);
-    expect(no.checked).toBe(false);
+    expect(other.checked).toBe(selected);
   });
 
   it("lets a child's explicit checked win over the group value", () => {

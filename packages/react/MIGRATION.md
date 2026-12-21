@@ -166,11 +166,17 @@ no group `value`/`onValueChange`).
 ## RadioGroup
 
 `label` becomes `legend`, while `description` is unchanged. `name` is now
-required; the group no longer auto-generates one. A defined `value` and
-`onValueChange` work as before. Leave `value` out for an uncontrolled group: the browser keeps the
-selection, a child's `defaultChecked` works and the answer is in the form data.
-For a controlled group with nothing selected, pass `value=""`, not
-`undefined`. Per-option descriptions and conditional reveals are supported via
+required; the group no longer auto-generates one.
+
+For an uncontrolled group, omit `value`. Set `defaultChecked` on a `Radio`
+to give it an initial selection. The browser keeps the answer for submission.
+
+For a controlled group, keep passing a string. To clear the selection, pass
+a value that no option uses. For example, use `value={v ?? ''}` only if no
+`Radio` has `value=""`. Switching to `undefined` gives control back to the
+browser and can leave the previous answer in the form data.
+
+Per-option descriptions and conditional reveals are supported via
 the `Radio` props `description` and `conditional`.
 
 ```tsx

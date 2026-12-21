@@ -82,9 +82,9 @@ export type RadioGroupProps = FieldsetHTMLAttributes<HTMLFieldSetElement> & {
   /** Shared name for the radios. Required for a single-choice group. */
   name: string;
   /**
-   * Selected value. Leave it undefined for an uncontrolled group, where a
-   * child's `defaultChecked` sets the first answer; pass `""` for a controlled
-   * group with nothing selected.
+   * Omit `value` for an uncontrolled group. A child's `defaultChecked`
+   * sets the initial selection. To clear a controlled group, pass a string
+   * no option uses (for example, `""` if no option has that value).
    */
   value?: string;
   /** Fires with the newly selected radio's `value`. */
