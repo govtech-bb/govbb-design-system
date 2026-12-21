@@ -81,7 +81,10 @@ export type RadioGroupProps = FieldsetHTMLAttributes<HTMLFieldSetElement> & {
   legend: ReactNode;
   /** Shared name for the radios. Required for a single-choice group. */
   name: string;
-  /** Controlled selected value. */
+  /**
+   * Selected value. Leave it undefined for an uncontrolled group; pass `""`
+   * for a controlled group with nothing selected.
+   */
   value?: string;
   /** Fires with the newly selected radio's `value`. */
   onValueChange?: (value: string) => void;
@@ -89,10 +92,12 @@ export type RadioGroupProps = FieldsetHTMLAttributes<HTMLFieldSetElement> & {
 } & FieldFeedback;
 
 /*
- * Wires a set of <Radio> children into a controlled single-choice group:
- * shared name, checked derived from `value`, and change routed to
- * onValueChange. Explicit props on a child still win. Non-<Radio> children
- * (dividers, "or" separators) pass through untouched.
+ * Wires a set of <Radio> children into a single-choice group: shared name,
+ * change routed to onValueChange and, only when `value` is given, checked
+ * derived from it. Without `value` the browser owns selection, so
+ * defaultChecked and native form submission work. Explicit props on a child
+ * still win. Non-<Radio> children (dividers, "or" separators) pass through
+ * untouched.
  */
 export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
   function RadioGroup(
@@ -131,7 +136,9 @@ export const RadioGroup = forwardRef<HTMLFieldSetElement, RadioGroupProps>(
           if (radio.props.value == null) return child;
           return cloneElement(radio, {
             name: radio.props.name ?? name,
-            checked: radio.props.checked ?? radio.props.value === value,
+            checked:
+              radio.props.checked ??
+              (value === undefined ? undefined : radio.props.value === value),
             onChange: (event: ChangeEvent<HTMLInputElement>) => {
               radio.props.onChange?.(event);
               onValueChange?.(String(radio.props.value));

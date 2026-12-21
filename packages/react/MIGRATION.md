@@ -167,7 +167,10 @@ no group `value`/`onValueChange`).
 
 `label` becomes `legend`, while `description` is unchanged. `name` is now
 required; the group no longer auto-generates one. `value`/`onValueChange` work
-as before. Per-option descriptions and conditional reveals are supported via
+as before. Leave `value` out for an uncontrolled group: the browser keeps the
+selection, a child's `defaultChecked` works and the answer is in the form data.
+For a controlled group with nothing selected, pass `value=""`, not
+`undefined`. Per-option descriptions and conditional reveals are supported via
 the `Radio` props `description` and `conditional`.
 
 ```tsx

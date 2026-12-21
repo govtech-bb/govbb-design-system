@@ -48,3 +48,23 @@ export const Error: Story = {
     error: 'Select yes or no',
   },
 };
+export const Uncontrolled: Story = {
+  render: (args) => (
+    <RadioGroup {...args}>
+      <Radio value="yes" label="Yes" defaultChecked />
+      <Radio value="no" label="No" />
+    </RadioGroup>
+  ),
+  args: { name: 'citizen-uncontrolled' },
+  play: async ({ canvas, userEvent }) => {
+    const yes = canvas.getByRole('radio', { name: 'Yes' });
+    const no = canvas.getByRole('radio', { name: 'No' });
+    await expect(yes).toBeChecked();
+    await userEvent.click(yes);
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(no).toBeChecked();
+    await expect(no).toHaveFocus();
+    await userEvent.click(yes);
+    await expect(yes).toBeChecked();
+  },
+};
