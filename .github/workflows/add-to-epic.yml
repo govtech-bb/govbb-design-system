@@ -1,18 +1,10 @@
-name: Add issues to project
+name: Add issues to the design-system epic
 
 on:
   issues:
     types: [opened]
 
 jobs:
-  add-to-project:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2.0.1
-        with:
-          project-url: https://github.com/orgs/govtech-bb/projects/12
-          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
-
   # Every issue in this repo rolls up to the design-system epic (#131) so the
   # Alpha Platform board sees one line with progress. Issues created directly
   # as a sub-issue of another parent (e.g. under #1/#2/#6/#15) keep it —
