@@ -213,12 +213,13 @@ export class Combobox {
   /** The option holding the current value: the selected one (ignoring an
    *  empty-value placeholder), or in free-text mode the one matching the text. */
   chosen() {
-    const options = this.options();
     if (this.select) {
-      const option = options[this.select.selectedIndex];
+      const option = this.select.options[this.select.selectedIndex];
       return option && option.value !== '' ? option : null;
     }
-    return options.find((option) => option.value === this.input.value) ?? null;
+    return (
+      this.options().find((option) => option.value === this.input.value) ?? null
+    );
   }
 
   /** Bring the list in line with the current options — filtered by what the

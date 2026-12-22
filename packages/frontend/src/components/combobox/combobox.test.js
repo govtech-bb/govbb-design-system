@@ -251,6 +251,35 @@ describe('combobox module', () => {
     expect(input.hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it('syncs a closed select without collecting all its options', () => {
+    document.body.innerHTML = markup(
+      '',
+      '<option value="">Choose</option><optgroup label="Caribbean"></optgroup>',
+    );
+    const combobox = new Combobox(document.querySelector('.govbb-combobox'));
+    const input = document.querySelector('input');
+    const select = document.querySelector('select');
+    const collect = vi.spyOn(combobox, 'options');
+    expect(input.value).toBe('');
+
+    const added = new Option('Barbados', 'bb');
+    select.querySelector('optgroup').append(added);
+    select.selectedIndex = 1;
+    combobox.sync();
+    expect(input.value).toBe('Barbados');
+
+    select.selectedIndex = -1;
+    combobox.sync();
+    expect(input.value).toBe('');
+    select.value = 'bb';
+    combobox.sync();
+    expect(input.value).toBe('Barbados');
+    added.remove();
+    combobox.sync();
+    expect(input.value).toBe('');
+    expect(collect).not.toHaveBeenCalled();
+  });
+
   it('names the listbox from the select when there is no label', () => {
     document.body.innerHTML = `
       <div class="govbb-combobox" data-govbb-module="combobox">
