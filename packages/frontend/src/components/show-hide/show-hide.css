@@ -67,3 +67,9 @@
   padding-left: var(--govbb-space-xm);
   border-left: 4px solid var(--govbb-color-neutral);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .govbb-show-hide__summary::before {
+    transition: none;
+  }
+}
