@@ -20,6 +20,21 @@ describe('ServiceList', () => {
     );
   });
 
+  it.each(['card', 'signpost'] as const)(
+    'keeps list semantics on the %s variant',
+    (variant) => {
+      const { container } = render(
+        <ServiceList variant={variant}>
+          <ServiceListItem href="/family">
+            Family, birth and relationships
+          </ServiceListItem>
+        </ServiceList>,
+      );
+      // The attribute, not getByRole: a bare <ul> already has the list role here.
+      expect(container.firstElementChild!.getAttribute('role')).toBe('list');
+    },
+  );
+
   it('wraps the link in an h3 heading by default', () => {
     render(
       <ServiceList>
