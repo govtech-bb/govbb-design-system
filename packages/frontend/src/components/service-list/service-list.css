@@ -10,7 +10,7 @@
    hits the stretched link, so the link's own hover/focus/active states show —
    the card itself is not painted.
 
-   <ul class="govbb-service-list">
+   <ul class="govbb-service-list" role="list">
      <li class="govbb-service-list__item">
        <div class="govbb-service-list__wrapper">
          <h3 class="govbb-service-list__heading">

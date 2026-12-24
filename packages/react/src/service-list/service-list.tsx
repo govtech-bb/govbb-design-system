@@ -34,6 +34,7 @@ export const ServiceList = forwardRef<HTMLUListElement, ServiceListProps>(
       <ul
         ref={ref}
         className={serviceList({ variant, className })}
+        role="list"
         {...props}
       />
     );

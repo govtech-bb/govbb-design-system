@@ -8,7 +8,7 @@ group: Navigation
 ## Preview
 
 ```html title="Service list"
-<ul class="govbb-service-list">
+<ul class="govbb-service-list" role="list">
   <li class="govbb-service-list__item">
     <div class="govbb-service-list__wrapper">
       <h3 class="govbb-service-list__heading">
@@ -84,7 +84,7 @@ the standard teal. The markup, whole-card click behaviour, descriptions and
 tags all work the same as the default look.
 
 ```html title="Signpost service list"
-<ul class="govbb-service-list govbb-service-list--signpost">
+<ul class="govbb-service-list govbb-service-list--signpost" role="list">
   <li class="govbb-service-list__item">
     <div class="govbb-service-list__wrapper">
       <h3 class="govbb-service-list__heading">
