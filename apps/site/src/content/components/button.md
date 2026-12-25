@@ -262,8 +262,9 @@ which places Back before Continue.
 ```
 
 Add the `govbb-button-group--vertical` modifier to stack the actions and
-stretch each one to the full width of the group, for narrow layouts or
-full-width action stacks, such as accept and reject choices on mobile.
+stretch the buttons to the full width of the group, for narrow layouts or
+full-width action stacks, such as accept and reject choices on mobile. A text
+link in the group keeps its own width.
 
 ```html title="Vertical button group"
 <div class="govbb-button-group govbb-button-group--vertical">

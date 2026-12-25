@@ -157,8 +157,9 @@
 
 /* Button group — lays out related actions (buttons, or buttons alongside a
    text link) in a row that wraps, 24px apart as in the pattern library's
-   Button group. The --vertical modifier stacks them and stretches each to the
-   group's width, for narrow or full-width action stacks. */
+   Button group. The --vertical modifier stacks them and stretches the buttons
+   to the group's width, for narrow or full-width action stacks; a link keeps
+   its own width, so the space beside it is not clickable. */
 .govbb-button-group {
   display: flex;
   flex-wrap: wrap;
@@ -168,7 +169,11 @@
 
 .govbb-button-group--vertical {
   flex-direction: column;
-  align-items: stretch;
+  align-items: flex-start;
+
+  > .govbb-button {
+    align-self: stretch;
+  }
 }
 
 /* Inverse — for dark backgrounds */
