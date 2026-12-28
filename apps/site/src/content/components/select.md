@@ -126,7 +126,7 @@ Keep error messages specific and actionable, such as "Select a parish".
 <div class="govbb-form-group">
   <label class="govbb-label" for="parish">Parish</label>
   <span class="govbb-error-message" id="parish-error" role="alert">
-    Select a parish
+    <span class="govbb-visually-hidden">Error: </span>Select a parish
   </span>
   <select
     class="govbb-select"

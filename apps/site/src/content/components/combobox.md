@@ -282,7 +282,7 @@ actionable, such as "Enter and select a country".
 <div class="govbb-form-group">
   <label class="govbb-label" for="country">Country of birth</label>
   <span class="govbb-error-message" id="country-error" role="alert">
-    Enter and select a country
+    <span class="govbb-visually-hidden">Error: </span>Enter and select a country
   </span>
   <div class="govbb-combobox" data-govbb-module="combobox">
     <select

@@ -146,7 +146,7 @@ _"Select a file"_ or _"The file must be smaller than 25MB"_.
     >Proof of address</label
   >
   <span class="govbb-error-message" id="proof-of-address-error" role="alert">
-    Select a file
+    <span class="govbb-visually-hidden">Error: </span>Select a file
   </span>
   <div class="govbb-file-upload" data-govbb-module="file-upload">
     <label class="govbb-file-upload__dropzone" for="proof-of-address">

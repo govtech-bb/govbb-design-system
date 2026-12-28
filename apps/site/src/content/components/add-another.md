@@ -294,7 +294,8 @@ of the entry it was copied from are cleared.
             role="alert"
             data-id="person-%index%-name-error"
           >
-            Enter a full name for person 1
+            <span class="govbb-visually-hidden">Error: </span>Enter a full name
+            for person 1
           </span>
           <input
             class="govbb-input"

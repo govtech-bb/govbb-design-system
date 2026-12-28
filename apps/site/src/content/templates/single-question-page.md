@@ -29,7 +29,7 @@ group: Forms
     <div class="govbb-form-group">
       <label class="govbb-label" for="full-name">Full name</label>
       <span class="govbb-error-message" id="full-name-error" role="alert">
-        Enter your full name
+        <span class="govbb-visually-hidden">Error: </span>Enter your full name
       </span>
       <input
         class="govbb-input"
