@@ -147,7 +147,8 @@ rather than calling the answer invalid.
 <div class="govbb-form-group">
   <label class="govbb-label" for="email">Email address</label>
   <span class="govbb-error-message" id="email-error" role="alert">
-    Enter an email address in the correct format, like name@example.com
+    <span class="govbb-visually-hidden">Error: </span>Enter an email address in
+    the correct format, like name@example.com
   </span>
   <input
     class="govbb-input"

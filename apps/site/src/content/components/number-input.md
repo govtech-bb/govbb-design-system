@@ -142,7 +142,8 @@ quantity between 1 and 10".
 <div class="govbb-form-group">
   <label class="govbb-label" id="quantity-label" for="quantity">Quantity</label>
   <span class="govbb-error-message" id="quantity-error" role="alert">
-    Enter a quantity between 1 and 10
+    <span class="govbb-visually-hidden">Error: </span>Enter a quantity between 1
+    and 10
   </span>
   <div
     class="govbb-number-input-wrapper"

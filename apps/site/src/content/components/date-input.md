@@ -163,7 +163,8 @@ of it.
     <legend class="govbb-fieldset__legend">Date of birth</legend>
     <span class="govbb-hint" id="dob2-description">For example, 27 3 1990</span>
     <span class="govbb-error-message" id="dob2-error" role="alert">
-      Date of birth must be a real date
+      <span class="govbb-visually-hidden">Error: </span>Date of birth must be a
+      real date
     </span>
     <div class="govbb-date-input">
       <div class="govbb-date-input__part">

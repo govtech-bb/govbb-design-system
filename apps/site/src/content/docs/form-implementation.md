@@ -111,7 +111,8 @@ useful hint text in place, add the actionable error after it, and point
     >We only use this to reply</span
   >
   <span class="govbb-error-message" id="email-error" role="alert">
-    Enter an email address in the correct format
+    <span class="govbb-visually-hidden">Error: </span>Enter an email address in
+    the correct format
   </span>
   <input
     class="govbb-input"

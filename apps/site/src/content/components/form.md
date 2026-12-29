@@ -99,7 +99,8 @@ number".
 <div class="govbb-form-group">
   <label class="govbb-label" for="licence-number">Licence number</label>
   <span class="govbb-error-message" id="licence-number-error" role="alert">
-    Enter your driver's licence number
+    <span class="govbb-visually-hidden">Error: </span>Enter your driver's
+    licence number
   </span>
   <input
     class="govbb-input"
