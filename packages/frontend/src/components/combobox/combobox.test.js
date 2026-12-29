@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Combobox, initAll } from '../../../index.js';
 
 const OPTIONS = `
@@ -442,5 +442,177 @@ describe('combobox module over a text input and datalist', () => {
     expect(input.hasAttribute('aria-expanded')).toBe(false);
     expect(input.getAttribute('list')).toBe('street-suggestions');
     expect(input.getAttribute('autocomplete')).toBe('street-address');
+  });
+});
+
+/* jsdom has no layout, so stand in for it: the field is 60px tall at `fieldTop`,
+   the CSS puts the list 8px from it, and a row is 40px up to a 368px cap. */
+describe('combobox list position', () => {
+  const ABOVE = 'govbb-combobox__list--above';
+  const LONG = Array.from(
+    { length: 30 },
+    (_, index) => `<option value="${index}">Option ${index}</option>`,
+  ).join('');
+  let fieldTop;
+  let viewport;
+  let measure;
+
+  beforeEach(() => {
+    fieldTop = 100;
+    viewport = Object.assign(new EventTarget(), { offsetTop: 0, height: 800 });
+    vi.stubGlobal('visualViewport', viewport);
+    measure = vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function rect() {
+        let top = fieldTop;
+        let height = this.matches('.govbb-combobox__option') ? 40 : 60;
+        if (this.matches('.govbb-combobox__list')) {
+          height = Math.min(
+            this.children.length * 40,
+            368,
+            parseFloat(this.style.maxHeight || 'Infinity'),
+          );
+          top = this.classList.contains(ABOVE)
+            ? fieldTop - 8 - height
+            : fieldTop + 60 + 8;
+        }
+        return { top, height, bottom: top + height };
+      });
+  });
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  function open(at) {
+    fieldTop = at;
+    const mounted = mount('', LONG);
+    mounted.input.click();
+    return mounted;
+  }
+  const resizeTo = (height) => {
+    viewport.height = height;
+    viewport.dispatchEvent(new Event('resize'));
+  };
+  const placed = (list) => [
+    list.classList.contains(ABOVE) ? 'above' : 'below',
+    list.style.maxHeight,
+  ];
+
+  it('stays below at its usual height when it fits', () => {
+    expect(placed(open(100).list)).toEqual(['below', '']);
+  });
+
+  it('is capped below when there is no more room above', () => {
+    viewport.height = 700; // less the field's bottom at 360 and two gaps
+    expect(placed(open(300).list)).toEqual(['below', '324px']);
+  });
+
+  it('opens above when there is more room there, capped if need be', () => {
+    expect(placed(open(600).list)).toEqual(['above', '']);
+    viewport.height = 500;
+    expect(placed(open(300).list)).toEqual(['above', '284px']);
+  });
+
+  it('always leaves room for one row', () => {
+    Object.assign(viewport, { offsetTop: 290, height: 100 });
+    expect(placed(open(300).list)).toEqual(['below', '40px']);
+  });
+
+  it('keeps its side while the user filters, and starts below next time', () => {
+    const { input, list } = open(600);
+    type(input, 'Option 29');
+    expect(shown(list)).toHaveLength(1);
+    expect(placed(list)).toEqual(['above', '']);
+    press(input, 'Escape');
+    expect(placed(list)).toEqual(['below', '']);
+    type(input, 'Option 29'); // one row fits below
+    expect(placed(list)).toEqual(['below', '']);
+    type(input, 'Option'); // thirty do not
+    expect(placed(list)).toEqual(['above', '']);
+  });
+
+  it('follows the visual viewport as an on-screen keyboard opens and closes', () => {
+    const { list } = open(300);
+    expect(placed(list)).toEqual(['below', '']);
+    list.scrollTop = 120;
+    resizeTo(700);
+    expect(placed(list)).toEqual(['below', '324px']);
+    resizeTo(450);
+    expect(placed(list)).toEqual(['above', '284px']);
+    viewport.offsetTop = 200;
+    viewport.dispatchEvent(new Event('scroll'));
+    expect(placed(list)).toEqual(['below', '274px']);
+    expect(list.scrollTop).toBe(120);
+  });
+
+  it('follows the page and scroll containers, but not its own scrolling', () => {
+    const { list } = open(300);
+    fieldTop = 600;
+    list.dispatchEvent(new Event('scroll'));
+    expect(placed(list)).toEqual(['below', '']);
+    document
+      .querySelector('.govbb-combobox')
+      .dispatchEvent(new Event('scroll'));
+    expect(placed(list)).toEqual(['above', '']);
+    fieldTop = 100;
+    document.dispatchEvent(new Event('scroll', { bubbles: true }));
+    expect(placed(list)).toEqual(['below', '']);
+  });
+
+  it('falls back to the window height without a visual viewport', () => {
+    vi.stubGlobal('visualViewport', undefined);
+    vi.stubGlobal('innerHeight', 700);
+    const { list } = open(300);
+    expect(placed(list)).toEqual(['below', '324px']);
+    vi.stubGlobal('innerHeight', 500);
+    window.dispatchEvent(new Event('resize'));
+    expect(placed(list)).toEqual(['above', '284px']);
+  });
+
+  it('stops measuring once closed, destroyed or removed from the page', () => {
+    const expectIdle = () => {
+      measure.mockClear();
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
+      viewport.dispatchEvent(new Event('scroll'));
+      viewport.dispatchEvent(new Event('resize'));
+      expect(measure).not.toHaveBeenCalled();
+    };
+    const { input } = open(600);
+    for (let cycle = 0; cycle < 3; cycle++) {
+      press(input, 'Escape');
+      expectIdle();
+      input.click();
+      measure.mockClear();
+      resizeTo(800);
+      expect(measure).toHaveBeenCalledTimes(3); // field, list and row, once each
+    }
+    document.body.innerHTML = markup('', LONG);
+    expectIdle();
+
+    const combobox = new Combobox(document.querySelector('.govbb-combobox'));
+    document.querySelector('input').click();
+    expect(combobox.tracking).toBe(true);
+    combobox.destroy();
+    expect(combobox.tracking).toBe(false);
+    expectIdle();
+  });
+
+  it('leaves an inline list alone', () => {
+    fieldTop = 700;
+    document.body.innerHTML = markup('', LONG).replace(
+      'class="govbb-combobox"',
+      'class="govbb-combobox govbb-combobox--inline"',
+    );
+    initAll();
+    document.querySelector('input').click();
+    resizeTo(300);
+    const list = document.querySelector('ul');
+    expect(list.hidden).toBe(false);
+    expect(placed(list)).toEqual(['below', '']);
+    expect(measure).not.toHaveBeenCalled();
   });
 });

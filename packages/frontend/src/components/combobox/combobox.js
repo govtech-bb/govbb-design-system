@@ -22,6 +22,8 @@
 
 let instances = 0;
 
+const ABOVE = 'govbb-combobox__list--above';
+
 /** Case- and accent-insensitive key for matching ("Saint Lucía" ~ "lucia"). */
 const fold = (text) =>
   text
@@ -68,6 +70,8 @@ export class Combobox {
     this.picked = false;
     /** true while choose() fires its own input event on the wrapped input */
     this.choosing = false;
+    /** true while an open floating list is being kept in view */
+    this.tracking = false;
 
     // Read the label while the wrapped control still owns the id.
     const control = this.select ?? ownInput;
@@ -136,6 +140,7 @@ export class Combobox {
     this.onListPointerDown = this.onListPointerDown.bind(this);
     this.onListPointerMove = this.onListPointerMove.bind(this);
     this.onListClick = this.onListClick.bind(this);
+    this.onViewChange = this.onViewChange.bind(this);
     input.addEventListener('input', this.onInput);
     input.addEventListener('click', this.onClick);
     input.addEventListener('keydown', this.onKeydown);
@@ -274,6 +279,9 @@ export class Combobox {
     }
     this.list.replaceChildren(...items);
     this.list.dataset.signature = signature;
+    // before setActive, whose scrollIntoView moves the page if the row is not
+    // in view
+    if (this.tracking) this.position();
     this.setActive(
       items.find(
         (item) =>
@@ -301,18 +309,104 @@ export class Combobox {
       this.close();
       return;
     }
-    this.list.hidden = false;
     this.input.setAttribute('aria-expanded', 'true');
+    if (!this.list.hidden) return;
+    this.list.hidden = false;
+    this.track(true);
   }
 
   close() {
     if (this.list.hidden) return;
     this.setActive(null);
+    this.track(false);
+    this.list.classList.remove(ABOVE);
+    this.list.style.maxHeight = '';
+    this.list.style.overscrollBehaviorY = '';
     this.list.hidden = true;
     this.input.setAttribute('aria-expanded', 'false');
     this.status.textContent = '';
     // so reopening announces the count again rather than staying silent
     delete this.list.dataset.signature;
+  }
+
+  /** Start or stop keeping the floating list in view. An inline list is part
+   *  of the page, so it is left alone. */
+  track(on) {
+    if (on && this.el.classList.contains('govbb-combobox--inline')) return;
+    if (on === this.tracking) return;
+    this.tracking = on;
+    const method = on ? 'addEventListener' : 'removeEventListener';
+    const view = this.document.defaultView;
+    // a phone's on-screen keyboard only changes the visual viewport
+    for (const target of [view, view?.visualViewport]) {
+      // capture: scroll events from containers around the field do not bubble
+      target?.[method]('scroll', this.onViewChange, true);
+      target?.[method]('resize', this.onViewChange);
+    }
+    if (on) this.position();
+  }
+
+  /** Cap the floating list to the visible space on its side of the field,
+   *  changing side only when it does not fit and the other has more room. */
+  position() {
+    const { list } = this;
+    const { scrollTop } = list;
+    list.style.maxHeight = ''; // measure it at the height the CSS allows
+    const field = this.el.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    let above = list.classList.contains(ABOVE);
+    // the CSS sets the gap to the field; leave the same at the viewport's edge
+    const gap = above ? field.top - box.bottom : box.top - field.bottom;
+    const visible = this.visibleArea();
+    const roomAbove = field.top - visible.top - 2 * gap;
+    const roomBelow = visible.bottom - field.bottom - 2 * gap;
+    if (box.height > (above ? roomAbove : roomBelow)) {
+      above = above ? roomAbove >= roomBelow : roomAbove > roomBelow;
+    }
+    // never less than a row, or there would be no list to see or scroll to
+    const row = list.firstElementChild.getBoundingClientRect().height;
+    const borders = list.offsetHeight - list.clientHeight;
+    const room = Math.max(
+      Math.floor(above ? roomAbove : roomBelow),
+      Math.ceil(row + borders),
+    );
+    list.classList.toggle(ABOVE, above);
+    if (box.height > room) list.style.maxHeight = `${room}px`;
+    // when the list runs past the end of a scroll container, let scrolling
+    // carry on into it, or the last options could not be reached (the 1px
+    // allows for rounding once the container is at its end)
+    const end = above
+      ? field.top - gap
+      : field.bottom + gap + Math.min(box.height, room);
+    list.style.overscrollBehaviorY =
+      end > visible.containerEnd + 1 ? 'auto' : '';
+    // measuring at full height can pull the scroll position back
+    if (list.scrollTop !== scrollTop) list.scrollTop = scrollTop;
+  }
+
+  /** The top and bottom of what the user can see, in the coordinates of
+   *  getBoundingClientRect(). A container that clips its content also limits
+   *  the top, because nothing above its first row can be scrolled to. What is
+   *  below its bottom can be, so that is returned apart, as containerEnd. */
+  visibleArea() {
+    const view = this.document.defaultView;
+    const viewport = view.visualViewport;
+    let top = viewport?.offsetTop ?? 0;
+    const bottom = top + (viewport?.height ?? view.innerHeight);
+    let containerEnd = Infinity;
+    let parent = this.el.parentElement;
+    while (parent && parent !== this.document.body) {
+      const { overflowY } = view.getComputedStyle(parent);
+      if (overflowY !== 'visible') {
+        const box = parent.getBoundingClientRect();
+        top = Math.max(top, box.top);
+        if (overflowY === 'auto' || overflowY === 'scroll') {
+          containerEnd = Math.min(containerEnd, box.bottom);
+        }
+      }
+      parent = parent.parentElement;
+    }
+    return { top, bottom, containerEnd };
   }
 
   /** @param {HTMLLIElement | null} item */
@@ -469,10 +563,18 @@ export class Combobox {
     if (item) this.choose(item);
   }
 
+  /** @param {Event} event */
+  onViewChange(event) {
+    if (event.target === this.list) return; // its own scrolling
+    if (this.list.isConnected) this.position();
+    else this.close(); // removed from the page without destroy()
+  }
+
   destroy() {
     const { select, input, list, status } = this;
     if (!this.source) return;
     this.observer.disconnect();
+    this.close();
     input.removeEventListener('input', this.onInput);
     input.removeEventListener('click', this.onClick);
     input.removeEventListener('keydown', this.onKeydown);
