@@ -1,6 +1,6 @@
 import { Label } from '../form/form';
 import { expectNoAxeViolations } from '../testing/axe';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { createRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { NumberInput } from './number-input';
@@ -97,6 +97,90 @@ describe('NumberInput', () => {
     fireEvent.input(input, { target: { value: '1' } });
     expect(up.disabled).toBe(false);
     expect(down.disabled).toBe(true);
+  });
+
+  it.each([
+    { initial: 1, edited: 3 },
+    { initial: 2, edited: 3, external: true },
+    { initial: 3, edited: 1 },
+    { initial: 1, edited: 3, cancelled: true },
+  ])(
+    'syncs steppers on form reset: %o',
+    async ({ initial, edited, external, cancelled }) => {
+      const change = vi.fn();
+      const field = (
+        <NumberInput
+          aria-label="Quantity"
+          min={1}
+          max={3}
+          defaultValue={initial}
+          form={external ? 'qty' : undefined}
+          onInput={change}
+          onChange={change}
+        />
+      );
+      render(
+        <>
+          <form
+            id="qty"
+            onReset={cancelled ? (e) => e.preventDefault() : undefined}
+          >
+            {!external && field}
+            <button type="reset">Reset</button>
+          </form>
+          {external && field}
+        </>,
+      );
+      const input = screen.getByRole('spinbutton') as HTMLInputElement;
+      fireEvent.input(input, { target: { value: String(edited) } });
+      change.mockClear();
+      fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+
+      const expected = cancelled ? edited : initial;
+      expect(input.valueAsNumber).toBe(expected);
+      const up = screen.getByRole('button', {
+        name: 'Increment',
+      }) as HTMLButtonElement;
+      const down = screen.getByRole('button', {
+        name: 'Decrement',
+      }) as HTMLButtonElement;
+      expect(up.disabled).toBe(expected === 3);
+      expect(down.disabled).toBe(expected === 1);
+      expect(change).not.toHaveBeenCalled();
+    },
+  );
+
+  it('leaves a controlled read-only field alone on reset', () => {
+    render(
+      <form>
+        <NumberInput aria-label="Quantity" value="2" readOnly />
+      </form>,
+    );
+    const input = screen.getByRole('spinbutton') as HTMLInputElement;
+    input.form!.reset();
+    expect(input.value).toBe('2');
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.hasAttribute('disabled')).toBe(true);
+    }
+  });
+
+  it('cancels pending and future reset work on unmount', () => {
+    vi.useFakeTimers();
+    try {
+      const { unmount } = render(
+        <form>
+          <NumberInput aria-label="Quantity" />
+        </form>,
+      );
+      const form = (screen.getByRole('spinbutton') as HTMLInputElement).form!;
+      form.reset();
+      unmount();
+      form.reset();
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does nothing when disabled', () => {

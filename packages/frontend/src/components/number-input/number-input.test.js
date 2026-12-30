@@ -1,15 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
-import { initAll } from '../../../index.js';
+import { initAll, NumberInput } from '../../../index.js';
 
-function mount() {
-  document.body.innerHTML = `
+function markup(value = 1, external = false) {
+  return `
     <div class="govbb-number-input-wrapper" data-govbb-module="number-input">
-      <input class="govbb-number-input" type="number" min="1" max="3" value="1" />
+      <input class="govbb-number-input" type="number" min="1" max="3" value="${value}" ${external ? 'form="qty"' : ''} />
       <div class="govbb-number-input__steppers">
         <button class="govbb-number-input__step" type="button" aria-label="Increment"></button>
         <button class="govbb-number-input__step govbb-number-input__step--down" type="button" aria-label="Decrement"></button>
       </div>
     </div>`;
+}
+
+function mount() {
+  document.body.innerHTML = markup();
   initAll();
   return {
     input: document.querySelector('input'),
@@ -73,6 +77,53 @@ describe('number-input module', () => {
     input.value = '3';
     up.click();
     expect(input.value).toBe('3');
+  });
+
+  it.each([
+    { initial: 1, edited: 3 },
+    { initial: 2, edited: 3, external: true },
+    { initial: 3, edited: 1 },
+    { initial: 1, edited: 3, cancelled: true },
+    { initial: 1, edited: 2, disabled: true },
+  ])(
+    'syncs steppers on form reset: %o',
+    async ({ initial, edited, external, cancelled, disabled }) => {
+      document.body.innerHTML = external
+        ? `<form id="qty"></form>${markup(initial, true)}`
+        : `<form>${markup(initial)}</form>`;
+      initAll();
+      const input = document.querySelector('input');
+      const [up, down] = document.querySelectorAll('button');
+      input.value = String(edited);
+      input.dispatchEvent(new Event('input'));
+      if (disabled) input.disabled = true;
+      if (cancelled)
+        input.form.addEventListener('reset', (e) => e.preventDefault());
+      const change = vi.fn();
+      input.addEventListener('input', change);
+      input.addEventListener('change', change);
+
+      input.form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const expected = cancelled ? edited : initial;
+      expect(input.valueAsNumber).toBe(expected);
+      expect(up.disabled).toBe(disabled || expected === 3);
+      expect(down.disabled).toBe(disabled || expected === 1);
+      expect(change).not.toHaveBeenCalled();
+    },
+  );
+
+  it('ignores pending and future resets after destroy', async () => {
+    document.body.innerHTML = `<form>${markup()}</form>`;
+    const form = document.querySelector('form');
+    const instance = new NumberInput(form.firstElementChild);
+    const up = form.querySelector('button');
+    form.reset();
+    instance.destroy();
+    up.disabled = true;
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(up.disabled).toBe(true);
   });
 
   it('ignores clicks while disabled', () => {
