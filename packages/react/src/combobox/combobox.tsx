@@ -96,7 +96,6 @@ export const Combobox = forwardRef<HTMLSelectElement, ComboboxProps>(
         </select>
       </div>
     );
-    if (!composed) return control;
     return (
       <FieldShell
         {...{ label, description, error, ...ids }}

@@ -54,7 +54,6 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         )) ?? children}
       </select>
     );
-    if (!composed) return select;
     return (
       <FieldShell
         {...{ label, description, error, ...ids }}

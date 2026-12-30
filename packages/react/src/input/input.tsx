@@ -61,7 +61,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       </div>
     );
   }
-  if (!composed) return input;
   return (
     <FieldShell
       {...{ label, description, error, ...ids }}
@@ -101,7 +100,6 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
         {...props}
       />
     );
-    if (!composed) return textarea;
     return (
       <FieldShell
         {...{ label, description, error, ...ids }}

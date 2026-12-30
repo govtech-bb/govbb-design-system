@@ -142,7 +142,6 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         </div>
       </div>
     );
-    if (!composed) return control;
     return (
       <FieldShell
         {...{ label, description, error, labelId: resolvedLabelId, ...ids }}

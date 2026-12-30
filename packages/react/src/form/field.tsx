@@ -1,14 +1,6 @@
 import { cx } from 'class-variance-authority';
-import { useId, type ReactNode } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import { ErrorMessage, FormGroup, Hint, Label, has } from './form';
-
-/*
- * Internal helper shared by the composed fields (Input, TextArea, Select).
- * When a field is given a label/description/error it self-composes the GOV.UK
- * form-group scaffolding; without them the control renders bare. Not part of
- * the public API — compose FormGroup/Label/Hint/ErrorMessage directly for
- * anything this doesn't cover.
- */
 
 export interface FieldFeedback {
   /** Persistent help text, announced via aria-describedby. */
@@ -62,8 +54,11 @@ export function FieldShell({
   optional?: boolean;
   children: ReactNode;
 }) {
+  // Adding a parent when an error appears would remount the control and
+  // discard its value, including any files the user picked.
+  const Wrapper = has(label) || has(description) ? FormGroup : Fragment;
   return (
-    <FormGroup>
+    <Wrapper>
       {has(label) && (
         <Label id={labelId} htmlFor={fieldId} optional={optional}>
           {label}
@@ -76,6 +71,6 @@ export function FieldShell({
         </ErrorMessage>
       )}
       {children}
-    </FormGroup>
+    </Wrapper>
   );
 }
