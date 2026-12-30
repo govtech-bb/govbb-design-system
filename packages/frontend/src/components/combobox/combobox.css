@@ -12,7 +12,8 @@
   position: relative;
 }
 
-/* Floats over whatever follows the field, a focus-ring's width below it. */
+/* Floats over whatever follows the field, a focus-ring's width below it. The
+   JS lowers the height cap when less than this is visible. */
 .govbb-combobox__list {
   position: absolute;
   inset-inline: 0;
@@ -22,10 +23,18 @@
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
   list-style: none;
   background: var(--govbb-color-surface);
   border: var(--govbb-border-width-form) solid var(--govbb-color-ink);
   border-radius: var(--govbb-radius);
+}
+
+/* Set by the JS when the list does not fit below the field and there is more
+   room above it. */
+.govbb-combobox__list--above {
+  top: auto;
+  bottom: calc(100% + var(--govbb-space-xs));
 }
 
 .govbb-combobox__option {

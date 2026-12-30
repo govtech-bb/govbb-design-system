@@ -159,6 +159,14 @@ Keyboard support:
   reverts to the chosen option, so the select never holds a value that is not
   one of its options.
 
+The list opens below the field and never grows past the visible part of the
+page: when there is less room it gets shorter and scrolls. If it does not fit
+below and there is more room above, it opens above the field instead. It adjusts
+while open as the page scrolls or an on-screen keyboard appears. Inside a short
+scrolling container, such as a dialog, the list can run past the container's
+end, and scrolling on from the end of the list scrolls the container. The
+[inline list](#inline-list) is not affected.
+
 Change the text shown when nothing matches with `data-empty-label` on the
 `.govbb-combobox` wrapper, or the `emptyLabel` prop in React. The default is
 "No results found".
