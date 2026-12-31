@@ -1,7 +1,10 @@
+import { acceptFileDrops } from './file-drop.js';
+
 /*
  * File upload chosen-file list. Enhances .govbb-file-upload: mirrors the
  * input's FileList into .govbb-file-upload__list with a Remove button per
- * file. Override the button text with data-remove-label on the module root.
+ * file, and puts dropped files into the input. Override the button text with
+ * data-remove-label on the module root.
  */
 export class FileUpload {
   /** @param {HTMLElement} el */
@@ -24,6 +27,7 @@ export class FileUpload {
     this.onClick = this.onClick.bind(this);
     this.input?.addEventListener('change', this.onChange);
     this.list.addEventListener('click', this.onClick);
+    this.stopFileDrops = acceptFileDrops(el);
     this.render();
   }
 
@@ -73,6 +77,7 @@ export class FileUpload {
   destroy() {
     this.input?.removeEventListener('change', this.onChange);
     this.list.removeEventListener('click', this.onClick);
+    this.stopFileDrops();
     this.status.remove();
   }
 }

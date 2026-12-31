@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ChangeEvent } from 'react';
 import { expect, fn } from 'storybook/test';
 import { FileUpload } from '../../packages/react/src/file-upload/file-upload';
 
@@ -24,5 +25,25 @@ export const WithFile: Story = {
       canvas.getByRole('button', { name: 'Remove proof-of-address.pdf' }),
     );
     await expect(removeFile).toHaveBeenCalledOnce();
+  },
+};
+
+const chooseFile = fn((event: ChangeEvent<HTMLInputElement>) =>
+  Array.from(event.currentTarget.files ?? [], ({ name }) => name),
+);
+export const DroppedFile: Story = {
+  args: { onChange: chooseFile },
+  play: async ({ canvas }) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(['proof'], 'proof-of-address.pdf'));
+    canvas.getByText('Upload proof of address').dispatchEvent(
+      new DragEvent('drop', {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer,
+      }),
+    );
+    await expect(chooseFile).toHaveBeenCalledOnce();
+    await expect(chooseFile).toHaveReturnedWith(['proof-of-address.pdf']);
   },
 };

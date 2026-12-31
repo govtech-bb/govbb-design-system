@@ -1,6 +1,8 @@
+import { acceptFileDrops } from '@govtech-bb/frontend';
 import { cx } from 'class-variance-authority';
 import {
   forwardRef,
+  useEffect,
   useRef,
   useState,
   type InputHTMLAttributes,
@@ -11,7 +13,8 @@ import { has } from '../form/form';
 
 /*
  * Dropzone + chosen-file list. Stateless: the consumer owns the file list
- * (from the input's onChange) and passes it back via `files`.
+ * (from the input's onChange) and passes it back via `files`. Dropped files
+ * go through the input, so they reach the same onChange.
  */
 
 export type FileUploadProps = Omit<
@@ -57,6 +60,12 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
     const inputId = ids.fieldId;
     const labelId = has(label) ? `${ids.fieldId}-label` : undefined;
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    // `composed` moves the root in or out of a FieldShell, which remounts it
+    useEffect(
+      () => (rootRef.current ? acceptFileDrops(rootRef.current) : undefined),
+      [composed],
+    );
     const [announcement, setAnnouncement] = useState('');
     function handleRemove(name: string, onRemove: () => void) {
       inputRef.current?.focus();
@@ -64,7 +73,7 @@ export const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
       onRemove();
     }
     const upload = (
-      <div className="govbb-file-upload">
+      <div className="govbb-file-upload" ref={rootRef}>
         <label className="govbb-file-upload__dropzone" htmlFor={inputId}>
           <span className="govbb-file-upload__info">
             <span className="govbb-file-upload__title">{title}</span>

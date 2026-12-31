@@ -82,6 +82,10 @@ or a photo of an ID. The whole dropzone acts as the label, so clicking anywhere
 inside it opens the file picker, and uploaded files stay visible in a list so
 users can confirm what they attached.
 
+Users can also drop files onto it. A dropped file goes into the input and fires
+the same `input` and `change` events as the file picker. In HTML this needs
+`data-govbb-module="file-upload"`. The React component does it on its own.
+
 ## Usage
 
 <div class="govbb-usage-guidance">
@@ -114,6 +118,13 @@ users can confirm what they attached.
 State the accepted file types, maximum size and whether more than one file is
 allowed in hint text. Use the `accept` attribute to narrow the system file
 picker, but validate the file again on the server.
+
+A dropped file is not checked against `accept`, so check the type and size when
+the input changes too, and show an error if the file is not allowed.
+
+If more than one file is dropped on an input without `multiple`, none of them
+are taken. On an input with `multiple`, dropped files replace the ones already
+chosen, as choosing again in the file picker does.
 
 ### Prefer one document per input
 

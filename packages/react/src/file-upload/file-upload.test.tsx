@@ -1,6 +1,6 @@
 import { expectNoAxeViolations } from '../testing/axe';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { createRef } from 'react';
+import { createRef, type ChangeEvent } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { FileUpload } from './file-upload';
 
@@ -94,6 +94,46 @@ describe('FileUpload', () => {
     // @ts-expect-error FileUpload intentionally does not expose the native type prop.
     render(<FileUpload aria-label="Upload" type="text" />);
     expect(screen.getByLabelText('Upload').getAttribute('type')).toBe('file');
+  });
+});
+
+describe('FileUpload: dropping files', () => {
+  /** jsdom cannot build a FileList, so the input's `files` becomes writable. */
+  function drop(files: File[]) {
+    const input = screen.getByLabelText<HTMLInputElement>('Proof of address');
+    Object.defineProperty(input, 'files', { value: [], writable: true });
+    fireEvent.drop(document.querySelector('.govbb-file-upload__dropzone')!, {
+      dataTransfer: { types: ['Files'], files },
+    });
+  }
+  const file = new File(['proof'], 'proof.pdf');
+
+  it('passes a dropped file to onChange once', () => {
+    const onChange = vi.fn((event: ChangeEvent<HTMLInputElement>) =>
+      Array.from(event.currentTarget.files ?? [], ({ name }) => name),
+    );
+    render(<FileUpload aria-label="Proof of address" onChange={onChange} />);
+    drop([file]);
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(onChange).toHaveReturnedWith(['proof.pdf']);
+  });
+
+  it('does not pass a dropped file to a disabled input', () => {
+    const onChange = vi.fn();
+    render(
+      <FileUpload aria-label="Proof of address" disabled onChange={onChange} />,
+    );
+    drop([file]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('still takes a drop after an error first appears', () => {
+    const onChange = vi.fn();
+    const props = { 'aria-label': 'Proof of address', name: 'proof', onChange };
+    const { rerender } = render(<FileUpload {...props} />);
+    rerender(<FileUpload {...props} error="Select a file" />);
+    drop([file]);
+    expect(onChange).toHaveBeenCalledOnce();
   });
 });
 
