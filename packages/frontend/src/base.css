@@ -1,12 +1,19 @@
 /* Base element defaults so bare server-rendered HTML looks right before any
    component classes are applied. Selectors use :where() (zero specificity) so
-   components and consumers override without a fight; layer order (see
-   index.css) keeps these below the components layer regardless. */
+   components and consumers override without a fight. The one exception is
+   [hidden], which has to win. */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* hidden is a state, not a default: without !important any component that sets
+   display (every button does) would show the element anyway. until-found is
+   left alone so find-in-page can still reveal it. */
+[hidden]:not([hidden='until-found' i]) {
+  display: none !important;
 }
 
 :where(body) {

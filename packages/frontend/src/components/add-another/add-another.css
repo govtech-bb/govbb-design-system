@@ -42,13 +42,6 @@
   outline-offset: var(--govbb-space-xs);
 }
 
-/* The JS hides Remove at the minimum and Add at the maximum with the hidden
-   attribute; the button's own display would otherwise override it. */
-.govbb-add-another__add[hidden],
-.govbb-add-another__remove[hidden] {
-  display: none;
-}
-
 .govbb-add-another__legend {
   font-size: var(--govbb-font-size-h3);
   line-height: var(--govbb-line-height-h3);
