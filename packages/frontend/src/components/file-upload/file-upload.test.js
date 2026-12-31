@@ -106,7 +106,10 @@ function drag(target, type, files, types = ['Files']) {
   const event = new Event(type, { bubbles: true, cancelable: true });
   event.dataTransfer = {
     types,
-    items: files.map(() => ({ kind: 'file' })),
+    items: files.map(({ isDirectory = false }) => ({
+      kind: 'file',
+      webkitGetAsEntry: () => ({ isDirectory }),
+    })),
     files: type === 'drop' ? files : [],
     dropEffect: 'uninitialized',
   };
@@ -187,6 +190,13 @@ describe('file-upload module: dropping files', () => {
   it('keeps the chosen file when a drop brings no files', () => {
     const { dropzone } = mountWithFile();
     expect(drag(dropzone, 'drop', []).defaultPrevented).toBe(true);
+    expect(names()).toEqual(['old.pdf']);
+  });
+
+  it('refuses a folder, even alongside a file', () => {
+    const { dropzone } = mountWithFile('multiple');
+    const folder = { name: 'documents', isDirectory: true };
+    expect(drag(dropzone, 'drop', [pdf, folder]).defaultPrevented).toBe(true);
     expect(names()).toEqual(['old.pdf']);
   });
 

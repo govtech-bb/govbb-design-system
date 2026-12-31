@@ -123,8 +123,9 @@ A dropped file is not checked against `accept`, so check the type and size when
 the input changes too, and show an error if the file is not allowed.
 
 If more than one file is dropped on an input without `multiple`, none of them
-are taken. On an input with `multiple`, dropped files replace the ones already
-chosen, as choosing again in the file picker does.
+are taken. Folders are not taken either. On an input with `multiple`, dropped
+files replace the ones already chosen, as choosing again in the file picker
+does.
 
 ### Prefer one document per input
 

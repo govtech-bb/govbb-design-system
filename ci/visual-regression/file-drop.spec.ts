@@ -7,11 +7,13 @@ import { expect, test } from '@playwright/test';
  * and other browsers may open it in place of the form.
  */
 const file = fileURLToPath(import.meta.url);
+const folder = fileURLToPath(new URL('.', import.meta.url));
 
 for (const { name, attributes, files, chosen } of [
   { name: 'one file', attributes: '', files: [file], chosen: 1 },
   { name: 'two files', attributes: 'multiple', files: [file, file], chosen: 2 },
   { name: 'too many files', attributes: '', files: [file, file], chosen: 0 },
+  { name: 'a folder', attributes: '', files: [folder], chosen: 0 },
   { name: 'disabled', attributes: 'disabled', files: [file], chosen: 0 },
 ]) {
   test(`file upload: a drop never leaves the form (${name})`, async ({

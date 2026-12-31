@@ -36,10 +36,14 @@ export function acceptFileDrops(el) {
   const onDrop = (event) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
-    const { files } = event.dataTransfer;
+    const { files, items } = event.dataTransfer;
     const input = inputFor(files.length);
-    // an empty list would clear what is already chosen
-    if (!input || files.length === 0) return;
+    // A folder arrives as a file that cannot be read, which breaks submitting
+    // the form. An empty list would clear what is already chosen.
+    const hasFolder = Array.from(items ?? []).some(
+      (item) => item.webkitGetAsEntry?.()?.isDirectory,
+    );
+    if (!input || hasFolder || files.length === 0) return;
     input.files = files;
     const { Event } = el.ownerDocument.defaultView;
     input.dispatchEvent(new Event('input', { bubbles: true }));
