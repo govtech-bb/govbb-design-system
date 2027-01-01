@@ -7,6 +7,7 @@
  */
 import { AddAnother } from './src/components/add-another/add-another.js';
 import { Combobox } from './src/components/combobox/combobox.js';
+import { acceptFileDrops } from './src/components/file-upload/file-drop.js';
 import { FileUpload } from './src/components/file-upload/file-upload.js';
 import { Header } from './src/components/header/header.js';
 import { NumberInput } from './src/components/number-input/number-input.js';
@@ -37,4 +38,11 @@ export function initAll(root = document) {
   }
 }
 
-export { AddAnother, Combobox, FileUpload, Header, NumberInput };
+export {
+  acceptFileDrops,
+  AddAnother,
+  Combobox,
+  FileUpload,
+  Header,
+  NumberInput,
+};

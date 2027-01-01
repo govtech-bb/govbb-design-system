@@ -7,11 +7,17 @@ export class NumberInput {
   destroy(): void;
 }
 
-/** Chosen-file list for `.govbb-file-upload` (`data-govbb-module="file-upload"`). */
+/** Chosen-file list and file drops for `.govbb-file-upload` (`data-govbb-module="file-upload"`). */
 export class FileUpload {
   constructor(el: HTMLElement);
   destroy(): void;
 }
+
+/**
+ * The file-drop half of `FileUpload`, for the React wrapper. Returns a clean-up function.
+ * @internal
+ */
+export function acceptFileDrops(el: HTMLElement): () => void;
 
 /** Menu toggle for `.govbb-header` (`data-govbb-module="header"`). */
 export class Header {
